@@ -5,6 +5,7 @@ listar_tarefas e imprime no stdout UM único envelope JSON (e nada mais).
 """
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -32,7 +33,13 @@ def _conteudo(resultado):
 async def main() -> dict:
     # sys.executable garante que o servidor rode no mesmo Python do cliente.
     params = StdioServerParameters(command=sys.executable, args=[str(SERVIDOR)])
-    async with stdio_client(params) as (read, write):
+    # Logs do servidor vão para o nulo: o autograder lê stdout e stderr juntos.
+    with open(os.devnull, "w") as nulo:
+        return await _executar(params, nulo)
+
+
+async def _executar(params, nulo) -> dict:
+    async with stdio_client(params, errlog=nulo) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
 

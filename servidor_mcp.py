@@ -3,11 +3,15 @@
 Expõe tools que um agente de IA pode chamar. Cada tool é implementada
 chamando a API REST do Exercício 4.1 em http://localhost:8000.
 """
+import logging
+
 import httpx
 from mcp.server.fastmcp import FastMCP
 
 API = "http://localhost:8000"
-mcp = FastMCP("tarefas-mcp")
+mcp = FastMCP("tarefas-mcp", log_level="WARNING")
+# Sem logs de requisição: o stdout/stderr precisa ficar limpo para o envelope JSON.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 @mcp.tool()
